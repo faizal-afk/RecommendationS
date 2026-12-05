@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Music Recommendation – songs for how you feel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="wrap">
+
+    <header class="hero">
+      <div class="hero-text">
+        <h1>Music Recommendation</h1>
+        <p class="lead">Sollunga eppadi feel panreenga – a song for it is waiting.</p>
+
+        <form class="search" method="get" action="{{ url_for('home') }}" role="search">
+          <label for="q" class="sr">Describe your mood</label>
+          <input id="q" name="q" type="text" value="{{ query }}" maxlength="300"
+                 placeholder="try: kadhal rain, gym energy, breakup sogam…" autocomplete="off" autofocus>
+          <button type="submit">Find songs</button>
+        </form>
+
+        <ul class="chips" aria-label="Quick moods">
+          {% for m in moods %}
+          <li>
+            <a href="{{ url_for('home', q=m) }}" style="--dot: {{ mood_colors[m] }}">{{ m }}</a>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="vinyl" aria-hidden="true">
+        <div class="disc">
+          <div class="label"><span>{{ total }}<br>songs</span></div>
+        </div>
+        <div class="arm"></div>
+      </div>
+    </header>
+
+    <section class="results" aria-live="polite">
+      {% if results %}
+        <h2>{{ results|length }} songs for “{{ query }}”</h2>
+        <ol class="list">
+          {% for r in results %}
+          <li class="song" style="--mood: {{ r.color }}">
+            <div class="info">
+              <h3>{{ r.song }}</h3>
+              <p class="artist">{{ r.artist }}</p>
+              <p class="tags">
+                <span class="tag">{{ r.mood }}</span>
+                <span class="tag">{{ r.genre }}</span>
+                {% for w in r.why %}<span class="tag why">{{ w }}</span>{% endfor %}
+              </p>
+            </div>
+            <div class="meter" title="Match {{ r.match }}%">
+              <span class="pct">{{ r.match }}%</span>
+              <span class="bar"><i style="width: {{ r.match }}%"></i></span>
+            </div>
+            <div class="actions">
+              <a class="btn spotify" href="{{ r.spotify }}" target="_blank" rel="noopener">Spotify</a>
+              <a class="btn youtube" href="{{ r.youtube }}" target="_blank" rel="noopener">YouTube</a>
+            </div>
+          </li>
+          {% endfor %}
+        </ol>
+      {% elif searched %}
+        <div class="empty">
+          <h2>No match for “{{ query }}”</h2>
+          <p>Try a mood (sad, happy, romantic) or a Tanglish word like kadhal, sogam, kuthu, mass.</p>
+        </div>
+      {% else %}
+        <div class="empty">
+          <h2>Start with a feeling</h2>
+          <p>Type a mood, a situation, or tap one of the moods above.</p>
+        </div>
+      {% endif %}
+    </section>
+
+  </main>
+</body>
+</html>
